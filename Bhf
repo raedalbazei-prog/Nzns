@@ -1,0 +1,986 @@
+-- 🎲 LUCKY BLOCKS - النسخة النهائية
+-- Made by Alien 👽
+
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local LocalPlayer = Players.LocalPlayer
+local PlayerGui = LocalPlayer:WaitForChild("PlayerGui")
+
+-- ========== المتغيرات الأساسية ==========
+local isSpeedEnabled = false
+local speedConnection = nil
+local originalWalkSpeed = 16
+local isInfiniteJumpEnabled = false
+local jumpConnection = nil
+local isGodModeEnabled = false
+local godModeConnection = nil
+local healthConnection = nil
+local isInfiniteBackpack = false
+local backpackConnection = nil
+
+-- الريموتات
+local SpawnGalaxyBlock = ReplicatedStorage:WaitForChild("GALAXY BLOCK")
+local SpawnRainbowBlock = ReplicatedStorage:WaitForChild("RAINBOW BLOCK")
+local SpawnVoidBlock = ReplicatedStorage:WaitForChild("VOID BLOCK")
+
+-- ========== إنشاء الواجهة ==========
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "LuckyBlocksUI"
+ScreenGui.ResetOnSpawn = false
+ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+ScreenGui.Parent = PlayerGui
+
+-- أيقونة اللعبة
+local GameIcon = Instance.new("ImageButton")
+GameIcon.Name = "GameIcon"
+GameIcon.Size = UDim2.new(0, 70, 0, 70)
+GameIcon.Position = UDim2.new(0, 25, 0, 25)
+GameIcon.BackgroundTransparency = 1
+GameIcon.Image = "rbxassetid://9242918232"
+GameIcon.Active = true
+GameIcon.Draggable = true
+GameIcon.Parent = ScreenGui
+
+local IconStroke = Instance.new("UIStroke")
+IconStroke.Color = Color3.fromRGB(255, 100, 0)
+IconStroke.Thickness = 2
+IconStroke.Parent = GameIcon
+
+local IconCorner = Instance.new("UICorner")
+IconCorner.CornerRadius = UDim.new(1, 0)
+IconCorner.Parent = GameIcon
+
+-- الإطار الرئيسي
+local MainFrame = Instance.new("Frame")
+MainFrame.Name = "MainFrame"
+MainFrame.Size = UDim2.new(0, 340, 0, 450)
+MainFrame.Position = UDim2.new(0, 120, 0, 40)
+MainFrame.BackgroundColor3 = Color3.fromRGB(20, 15, 10)
+MainFrame.BorderSizePixel = 0
+MainFrame.Visible = false
+MainFrame.Active = true
+MainFrame.Draggable = true
+MainFrame.Parent = ScreenGui
+
+local UICorner = Instance.new("UICorner")
+UICorner.CornerRadius = UDim.new(0, 14)
+UICorner.Parent = MainFrame
+
+local UIStroke = Instance.new("UIStroke")
+UIStroke.Color = Color3.fromRGB(255, 100, 0)
+UIStroke.Thickness = 2
+UIStroke.Transparency = 0.2
+UIStroke.Parent = MainFrame
+
+-- شريط العنوان
+local TitleBar = Instance.new("Frame")
+TitleBar.Name = "TitleBar"
+TitleBar.Size = UDim2.new(1, -20, 0, 30)
+TitleBar.Position = UDim2.new(0, 10, 0, 10)
+TitleBar.BackgroundColor3 = Color3.fromRGB(50, 25, 0)
+TitleBar.BackgroundTransparency = 0.1
+TitleBar.BorderSizePixel = 0
+TitleBar.Parent = MainFrame
+
+local TitleCorner = Instance.new("UICorner")
+TitleCorner.CornerRadius = UDim.new(0, 8)
+TitleCorner.Parent = TitleBar
+
+local MainTitle = Instance.new("TextLabel")
+MainTitle.Name = "MainTitle"
+MainTitle.Size = UDim2.new(0.7, 0, 1, 0)
+MainTitle.Position = UDim2.new(0, 10, 0, 0)
+MainTitle.BackgroundTransparency = 1
+MainTitle.Text = "🎲 LUCKY BLOCKS"
+MainTitle.TextColor3 = Color3.fromRGB(255, 150, 0)
+MainTitle.TextSize = 14
+MainTitle.Font = Enum.Font.GothamBold
+MainTitle.TextXAlignment = Enum.TextXAlignment.Left
+MainTitle.Parent = TitleBar
+
+local CloseButton = Instance.new("TextButton")
+CloseButton.Name = "CloseButton"
+CloseButton.Size = UDim2.new(0, 20, 0, 20)
+CloseButton.Position = UDim2.new(1, -25, 0.5, -10)
+CloseButton.BackgroundColor3 = Color3.fromRGB(255, 60, 60)
+CloseButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+CloseButton.Text = "×"
+CloseButton.TextSize = 16
+CloseButton.Font = Enum.Font.GothamBold
+CloseButton.BorderSizePixel = 0
+CloseButton.Parent = TitleBar
+
+local CloseCorner = Instance.new("UICorner")
+CloseCorner.CornerRadius = UDim.new(1, 0)
+CloseCorner.Parent = CloseButton
+
+-- أزرار التبويب
+local TabButtonsFrame = Instance.new("Frame")
+TabButtonsFrame.Name = "TabButtonsFrame"
+TabButtonsFrame.Size = UDim2.new(1, -20, 0, 30)
+TabButtonsFrame.Position = UDim2.new(0, 10, 0, 50)
+TabButtonsFrame.BackgroundTransparency = 1
+TabButtonsFrame.Parent = MainFrame
+
+local LuckyBlocksTab = Instance.new("TextButton")
+LuckyBlocksTab.Name = "LuckyBlocksTab"
+LuckyBlocksTab.Size = UDim2.new(0.48, 0, 1, 0)
+LuckyBlocksTab.Position = UDim2.new(0, 0, 0, 0)
+LuckyBlocksTab.BackgroundColor3 = Color3.fromRGB(60, 40, 20)
+LuckyBlocksTab.TextColor3 = Color3.fromRGB(255, 200, 100)
+LuckyBlocksTab.Text = "LUCKY BLOCKS"
+LuckyBlocksTab.TextSize = 11
+LuckyBlocksTab.Font = Enum.Font.GothamBold
+LuckyBlocksTab.BorderSizePixel = 0
+LuckyBlocksTab.Parent = TabButtonsFrame
+
+local LuckyBlocksTabCorner = Instance.new("UICorner")
+LuckyBlocksTabCorner.CornerRadius = UDim.new(0, 6)
+LuckyBlocksTabCorner.Parent = LuckyBlocksTab
+
+local DiscordTab = Instance.new("TextButton")
+DiscordTab.Name = "DiscordTab"
+DiscordTab.Size = UDim2.new(0.48, 0, 1, 0)
+DiscordTab.Position = UDim2.new(0.52, 0, 0, 0)
+DiscordTab.BackgroundColor3 = Color3.fromRGB(40, 30, 20)
+DiscordTab.TextColor3 = Color3.fromRGB(200, 150, 100)
+DiscordTab.Text = "DISCORD"
+DiscordTab.TextSize = 11
+DiscordTab.Font = Enum.Font.GothamBold
+DiscordTab.BorderSizePixel = 0
+DiscordTab.Parent = TabButtonsFrame
+
+local DiscordTabCorner = Instance.new("UICorner")
+DiscordTabCorner.CornerRadius = UDim.new(0, 6)
+DiscordTabCorner.Parent = DiscordTab
+
+-- قسم LUCKY BLOCKS
+local LuckyBlocksSection = Instance.new("ScrollingFrame")
+LuckyBlocksSection.Name = "LuckyBlocksSection"
+LuckyBlocksSection.Size = UDim2.new(1, -20, 0, 330)
+LuckyBlocksSection.Position = UDim2.new(0, 10, 0, 90)
+LuckyBlocksSection.BackgroundTransparency = 1
+LuckyBlocksSection.BorderSizePixel = 0
+LuckyBlocksSection.ScrollBarThickness = 4
+LuckyBlocksSection.ScrollBarImageColor3 = Color3.fromRGB(255, 100, 0)
+LuckyBlocksSection.CanvasSize = UDim2.new(0, 0, 0, 0)
+LuckyBlocksSection.AutomaticCanvasSize = Enum.AutomaticSize.Y
+LuckyBlocksSection.Visible = true
+LuckyBlocksSection.Parent = MainFrame
+
+local LuckyBlocksSectionLabel = Instance.new("TextLabel")
+LuckyBlocksSectionLabel.Name = "LuckyBlocksSectionLabel"
+LuckyBlocksSectionLabel.Size = UDim2.new(1, -10, 0, 25)
+LuckyBlocksSectionLabel.Position = UDim2.new(0, 5, 0, 0)
+LuckyBlocksSectionLabel.BackgroundTransparency = 1
+LuckyBlocksSectionLabel.Text = "🎲 LUCKY BLOCKS"
+LuckyBlocksSectionLabel.TextColor3 = Color3.fromRGB(255, 200, 100)
+LuckyBlocksSectionLabel.TextSize = 14
+LuckyBlocksSectionLabel.Font = Enum.Font.GothamBold
+LuckyBlocksSectionLabel.TextXAlignment = Enum.TextXAlignment.Left
+LuckyBlocksSectionLabel.Parent = LuckyBlocksSection
+
+-- GALAXY BLOCK
+local GalaxyBlockLabel = Instance.new("TextLabel")
+GalaxyBlockLabel.Size = UDim2.new(0.6, 0, 0, 35)
+GalaxyBlockLabel.Position = UDim2.new(0, 5, 0, 30)
+GalaxyBlockLabel.BackgroundTransparency = 1
+GalaxyBlockLabel.Text = "🌌 GALAXY BLOCK"
+GalaxyBlockLabel.TextColor3 = Color3.fromRGB(200, 150, 255)
+GalaxyBlockLabel.TextSize = 12
+GalaxyBlockLabel.Font = Enum.Font.GothamBold
+GalaxyBlockLabel.TextXAlignment = Enum.TextXAlignment.Left
+GalaxyBlockLabel.Parent = LuckyBlocksSection
+
+local GalaxyBlockToggle = Instance.new("TextButton")
+GalaxyBlockToggle.Name = "GalaxyBlockToggle"
+GalaxyBlockToggle.Size = UDim2.new(0, 55, 0, 28)
+GalaxyBlockToggle.Position = UDim2.new(1, -65, 0, 33)
+GalaxyBlockToggle.BackgroundColor3 = Color3.fromRGB(255, 60, 60)
+GalaxyBlockToggle.TextColor3 = Color3.fromRGB(255, 255, 255)
+GalaxyBlockToggle.Text = "OFF"
+GalaxyBlockToggle.TextSize = 11
+GalaxyBlockToggle.Font = Enum.Font.GothamBold
+GalaxyBlockToggle.BorderSizePixel = 0
+GalaxyBlockToggle.Parent = LuckyBlocksSection
+
+local GalaxyToggleCorner = Instance.new("UICorner")
+GalaxyToggleCorner.CornerRadius = UDim.new(0, 6)
+GalaxyToggleCorner.Parent = GalaxyBlockToggle
+
+-- RAINBOW BLOCK
+local RainbowBlockLabel = Instance.new("TextLabel")
+RainbowBlockLabel.Size = UDim2.new(0.6, 0, 0, 35)
+RainbowBlockLabel.Position = UDim2.new(0, 5, 0, 70)
+RainbowBlockLabel.BackgroundTransparency = 1
+RainbowBlockLabel.Text = "🌈 RAINBOW BLOCK"
+RainbowBlockLabel.TextColor3 = Color3.fromRGB(255, 150, 200)
+RainbowBlockLabel.TextSize = 12
+RainbowBlockLabel.Font = Enum.Font.GothamBold
+RainbowBlockLabel.TextXAlignment = Enum.TextXAlignment.Left
+RainbowBlockLabel.Parent = LuckyBlocksSection
+
+local RainbowBlockToggle = Instance.new("TextButton")
+RainbowBlockToggle.Name = "RainbowBlockToggle"
+RainbowBlockToggle.Size = UDim2.new(0, 55, 0, 28)
+RainbowBlockToggle.Position = UDim2.new(1, -65, 0, 73)
+RainbowBlockToggle.BackgroundColor3 = Color3.fromRGB(255, 60, 60)
+RainbowBlockToggle.TextColor3 = Color3.fromRGB(255, 255, 255)
+RainbowBlockToggle.Text = "OFF"
+RainbowBlockToggle.TextSize = 11
+RainbowBlockToggle.Font = Enum.Font.GothamBold
+RainbowBlockToggle.BorderSizePixel = 0
+RainbowBlockToggle.Parent = LuckyBlocksSection
+
+local RainbowToggleCorner = Instance.new("UICorner")
+RainbowToggleCorner.CornerRadius = UDim.new(0, 6)
+RainbowToggleCorner.Parent = RainbowBlockToggle
+
+-- VOID BLOCK
+local VoidBlockLabel = Instance.new("TextLabel")
+VoidBlockLabel.Size = UDim2.new(0.6, 0, 0, 35)
+VoidBlockLabel.Position = UDim2.new(0, 5, 0, 110)
+VoidBlockLabel.BackgroundTransparency = 1
+VoidBlockLabel.Text = "🕳️ VOID BLOCK"
+VoidBlockLabel.TextColor3 = Color3.fromRGB(150, 100, 200)
+VoidBlockLabel.TextSize = 12
+VoidBlockLabel.Font = Enum.Font.GothamBold
+VoidBlockLabel.TextXAlignment = Enum.TextXAlignment.Left
+VoidBlockLabel.Parent = LuckyBlocksSection
+
+local VoidBlockToggle = Instance.new("TextButton")
+VoidBlockToggle.Name = "VoidBlockToggle"
+VoidBlockToggle.Size = UDim2.new(0, 55, 0, 28)
+VoidBlockToggle.Position = UDim2.new(1, -65, 0, 113)
+VoidBlockToggle.BackgroundColor3 = Color3.fromRGB(255, 60, 60)
+VoidBlockToggle.TextColor3 = Color3.fromRGB(255, 255, 255)
+VoidBlockToggle.Text = "OFF"
+VoidBlockToggle.TextSize = 11
+VoidBlockToggle.Font = Enum.Font.GothamBold
+VoidBlockToggle.BorderSizePixel = 0
+VoidBlockToggle.Parent = LuckyBlocksSection
+
+local VoidToggleCorner = Instance.new("UICorner")
+VoidToggleCorner.CornerRadius = UDim.new(0, 6)
+VoidToggleCorner.Parent = VoidBlockToggle
+
+-- فاصل
+local Divider1 = Instance.new("Frame")
+Divider1.Size = UDim2.new(1, -10, 0, 2)
+Divider1.Position = UDim2.new(0, 5, 0, 155)
+Divider1.BackgroundColor3 = Color3.fromRGB(80, 60, 40)
+Divider1.BorderSizePixel = 0
+Divider1.Parent = LuckyBlocksSection
+
+-- PLAYER SETTINGS
+local PlayerSettingsLabel = Instance.new("TextLabel")
+PlayerSettingsLabel.Name = "PlayerSettingsLabel"
+PlayerSettingsLabel.Size = UDim2.new(1, -10, 0, 25)
+PlayerSettingsLabel.Position = UDim2.new(0, 5, 0, 165)
+PlayerSettingsLabel.BackgroundTransparency = 1
+PlayerSettingsLabel.Text = "⚙️ PLAYER SETTINGS"
+PlayerSettingsLabel.TextColor3 = Color3.fromRGB(255, 200, 100)
+PlayerSettingsLabel.TextSize = 13
+PlayerSettingsLabel.Font = Enum.Font.GothamBold
+PlayerSettingsLabel.TextXAlignment = Enum.TextXAlignment.Left
+PlayerSettingsLabel.Parent = LuckyBlocksSection
+
+-- خيار السرعة
+local SpeedFrame = Instance.new("Frame")
+SpeedFrame.Name = "SpeedFrame"
+SpeedFrame.Size = UDim2.new(1, -10, 0, 30)
+SpeedFrame.Position = UDim2.new(0, 5, 0, 195)
+SpeedFrame.BackgroundColor3 = Color3.fromRGB(30, 25, 20)
+SpeedFrame.BorderSizePixel = 0
+SpeedFrame.Parent = LuckyBlocksSection
+
+local SpeedFrameCorner = Instance.new("UICorner")
+SpeedFrameCorner.CornerRadius = UDim.new(0, 6)
+SpeedFrameCorner.Parent = SpeedFrame
+
+local SpeedLabel = Instance.new("TextLabel")
+SpeedLabel.Name = "SpeedLabel"
+SpeedLabel.Size = UDim2.new(0, 60, 1, 0)
+SpeedLabel.Position = UDim2.new(0, 5, 0, 0)
+SpeedLabel.BackgroundTransparency = 1
+SpeedLabel.Text = "Speed:"
+SpeedLabel.TextColor3 = Color3.fromRGB(200, 200, 200)
+SpeedLabel.TextSize = 11
+SpeedLabel.Font = Enum.Font.Gotham
+SpeedLabel.TextXAlignment = Enum.TextXAlignment.Left
+SpeedLabel.Parent = SpeedFrame
+
+local SpeedTextBox = Instance.new("TextBox")
+SpeedTextBox.Name = "SpeedTextBox"
+SpeedTextBox.Size = UDim2.new(0, 50, 0, 22)
+SpeedTextBox.Position = UDim2.new(0, 65, 0, 4)
+SpeedTextBox.BackgroundColor3 = Color3.fromRGB(40, 35, 25)
+SpeedTextBox.TextColor3 = Color3.fromRGB(255, 255, 255)
+SpeedTextBox.Text = "100"
+SpeedTextBox.TextSize = 11
+SpeedTextBox.Font = Enum.Font.Gotham
+SpeedTextBox.PlaceholderText = "100"
+SpeedTextBox.Parent = SpeedFrame
+
+local SpeedTextBoxCorner = Instance.new("UICorner")
+SpeedTextBoxCorner.CornerRadius = UDim.new(0, 4)
+SpeedTextBoxCorner.Parent = SpeedTextBox
+
+local SpeedToggle = Instance.new("TextButton")
+SpeedToggle.Name = "SpeedToggle"
+SpeedToggle.Size = UDim2.new(0, 55, 0, 22)
+SpeedToggle.Position = UDim2.new(1, -60, 0, 4)
+SpeedToggle.BackgroundColor3 = Color3.fromRGB(255, 60, 60)
+SpeedToggle.TextColor3 = Color3.fromRGB(255, 255, 255)
+SpeedToggle.Text = "OFF"
+SpeedToggle.TextSize = 10
+SpeedToggle.Font = Enum.Font.GothamBold
+SpeedToggle.BorderSizePixel = 0
+SpeedToggle.Parent = SpeedFrame
+
+local SpeedToggleCorner = Instance.new("UICorner")
+SpeedToggleCorner.CornerRadius = UDim.new(0, 4)
+SpeedToggleCorner.Parent = SpeedToggle
+
+-- خيار القفز اللا محدود
+local JumpFrame = Instance.new("Frame")
+JumpFrame.Name = "JumpFrame"
+JumpFrame.Size = UDim2.new(1, -10, 0, 30)
+JumpFrame.Position = UDim2.new(0, 5, 0, 230)
+JumpFrame.BackgroundColor3 = Color3.fromRGB(30, 25, 20)
+JumpFrame.BorderSizePixel = 0
+JumpFrame.Parent = LuckyBlocksSection
+
+local JumpFrameCorner = Instance.new("UICorner")
+JumpFrameCorner.CornerRadius = UDim.new(0, 6)
+JumpFrameCorner.Parent = JumpFrame
+
+local JumpLabel = Instance.new("TextLabel")
+JumpLabel.Name = "JumpLabel"
+JumpLabel.Size = UDim2.new(0.7, 0, 1, 0)
+JumpLabel.Position = UDim2.new(0, 5, 0, 0)
+JumpLabel.BackgroundTransparency = 1
+JumpLabel.Text = "Infinite Jump"
+JumpLabel.TextColor3 = Color3.fromRGB(200, 200, 200)
+JumpLabel.TextSize = 11
+JumpLabel.Font = Enum.Font.Gotham
+JumpLabel.TextXAlignment = Enum.TextXAlignment.Left
+JumpLabel.Parent = JumpFrame
+
+local JumpToggle = Instance.new("TextButton")
+JumpToggle.Name = "JumpToggle"
+JumpToggle.Size = UDim2.new(0, 55, 0, 22)
+JumpToggle.Position = UDim2.new(1, -60, 0, 4)
+JumpToggle.BackgroundColor3 = Color3.fromRGB(255, 60, 60)
+JumpToggle.TextColor3 = Color3.fromRGB(255, 255, 255)
+JumpToggle.Text = "OFF"
+JumpToggle.TextSize = 10
+JumpToggle.Font = Enum.Font.GothamBold
+JumpToggle.BorderSizePixel = 0
+JumpToggle.Parent = JumpFrame
+
+local JumpToggleCorner = Instance.new("UICorner")
+JumpToggleCorner.CornerRadius = UDim.new(0, 4)
+JumpToggleCorner.Parent = JumpToggle
+
+-- خيار God Mode
+local GodModeFrame = Instance.new("Frame")
+GodModeFrame.Name = "GodModeFrame"
+GodModeFrame.Size = UDim2.new(1, -10, 0, 30)
+GodModeFrame.Position = UDim2.new(0, 5, 0, 265)
+GodModeFrame.BackgroundColor3 = Color3.fromRGB(30, 25, 20)
+GodModeFrame.BorderSizePixel = 0
+GodModeFrame.Parent = LuckyBlocksSection
+
+local GodModeFrameCorner = Instance.new("UICorner")
+GodModeFrameCorner.CornerRadius = UDim.new(0, 6)
+GodModeFrameCorner.Parent = GodModeFrame
+
+local GodModeLabel = Instance.new("TextLabel")
+GodModeLabel.Name = "GodModeLabel"
+GodModeLabel.Size = UDim2.new(0.7, 0, 1, 0)
+GodModeLabel.Position = UDim2.new(0, 5, 0, 0)
+GodModeLabel.BackgroundTransparency = 1
+GodModeLabel.Text = "God Mode (No Death)"
+GodModeLabel.TextColor3 = Color3.fromRGB(200, 200, 200)
+GodModeLabel.TextSize = 11
+GodModeLabel.Font = Enum.Font.Gotham
+GodModeLabel.TextXAlignment = Enum.TextXAlignment.Left
+GodModeLabel.Parent = GodModeFrame
+
+local GodModeToggle = Instance.new("TextButton")
+GodModeToggle.Name = "GodModeToggle"
+GodModeToggle.Size = UDim2.new(0, 55, 0, 22)
+GodModeToggle.Position = UDim2.new(1, -60, 0, 4)
+GodModeToggle.BackgroundColor3 = Color3.fromRGB(255, 60, 60)
+GodModeToggle.TextColor3 = Color3.fromRGB(255, 255, 255)
+GodModeToggle.Text = "OFF"
+GodModeToggle.TextSize = 10
+GodModeToggle.Font = Enum.Font.GothamBold
+GodModeToggle.BorderSizePixel = 0
+GodModeToggle.Parent = GodModeFrame
+
+local GodModeToggleCorner = Instance.new("UICorner")
+GodModeToggleCorner.CornerRadius = UDim.new(0, 4)
+GodModeToggleCorner.Parent = GodModeToggle
+
+local GodModeStatus = Instance.new("TextLabel")
+GodModeStatus.Name = "GodModeStatus"
+GodModeStatus.Size = UDim2.new(1, -10, 0, 25)
+GodModeStatus.Position = UDim2.new(0, 5, 0, 300)
+GodModeStatus.BackgroundTransparency = 1
+GodModeStatus.Text = "💚 Health will be set to maximum"
+GodModeStatus.TextColor3 = Color3.fromRGB(100, 200, 100)
+GodModeStatus.TextSize = 10
+GodModeStatus.Font = Enum.Font.Gotham
+GodModeStatus.TextXAlignment = Enum.TextXAlignment.Left
+GodModeStatus.TextWrapped = true
+GodModeStatus.Parent = LuckyBlocksSection
+
+-- خيار Infinite Backpack
+local BackpackFrame = Instance.new("Frame")
+BackpackFrame.Name = "BackpackFrame"
+BackpackFrame.Size = UDim2.new(1, -10, 0, 30)
+BackpackFrame.Position = UDim2.new(0, 5, 0, 330)
+BackpackFrame.BackgroundColor3 = Color3.fromRGB(30, 25, 20)
+BackpackFrame.BorderSizePixel = 0
+BackpackFrame.Parent = LuckyBlocksSection
+
+local BackpackFrameCorner = Instance.new("UICorner")
+BackpackFrameCorner.CornerRadius = UDim.new(0, 6)
+BackpackFrameCorner.Parent = BackpackFrame
+
+local BackpackLabel = Instance.new("TextLabel")
+BackpackLabel.Name = "BackpackLabel"
+BackpackLabel.Size = UDim2.new(0.7, 0, 1, 0)
+BackpackLabel.Position = UDim2.new(0, 5, 0, 0)
+BackpackLabel.BackgroundTransparency = 1
+BackpackLabel.Text = "Infinite Backpack"
+BackpackLabel.TextColor3 = Color3.fromRGB(200, 200, 200)
+BackpackLabel.TextSize = 11
+BackpackLabel.Font = Enum.Font.Gotham
+BackpackLabel.TextXAlignment = Enum.TextXAlignment.Left
+BackpackLabel.Parent = BackpackFrame
+
+local BackpackToggle = Instance.new("TextButton")
+BackpackToggle.Name = "BackpackToggle"
+BackpackToggle.Size = UDim2.new(0, 55, 0, 22)
+BackpackToggle.Position = UDim2.new(1, -60, 0, 4)
+BackpackToggle.BackgroundColor3 = Color3.fromRGB(255, 60, 60)
+BackpackToggle.TextColor3 = Color3.fromRGB(255, 255, 255)
+BackpackToggle.Text = "OFF"
+BackpackToggle.TextSize = 10
+BackpackToggle.Font = Enum.Font.GothamBold
+BackpackToggle.BorderSizePixel = 0
+BackpackToggle.Parent = BackpackFrame
+
+local BackpackToggleCorner = Instance.new("UICorner")
+BackpackToggleCorner.CornerRadius = UDim.new(0, 4)
+BackpackToggleCorner.Parent = BackpackToggle
+
+-- قسم DISCORD
+local DiscordSection = Instance.new("Frame")
+DiscordSection.Name = "DiscordSection"
+DiscordSection.Size = UDim2.new(1, -20, 0, 330)
+DiscordSection.Position = UDim2.new(0, 10, 0, 90)
+DiscordSection.BackgroundTransparency = 1
+DiscordSection.Visible = false
+DiscordSection.Parent = MainFrame
+
+local DiscordSectionLabel = Instance.new("TextLabel")
+DiscordSectionLabel.Name = "DiscordSectionLabel"
+DiscordSectionLabel.Size = UDim2.new(1, 0, 0, 30)
+DiscordSectionLabel.Position = UDim2.new(0, 0, 0, 10)
+DiscordSectionLabel.BackgroundTransparency = 1
+DiscordSectionLabel.Text = "💬 JOIN OUR DISCORD"
+DiscordSectionLabel.TextColor3 = Color3.fromRGB(88, 101, 242)
+DiscordSectionLabel.TextSize = 16
+DiscordSectionLabel.Font = Enum.Font.GothamBold
+DiscordSectionLabel.Parent = DiscordSection
+
+local DiscordInfo = Instance.new("TextLabel")
+DiscordInfo.Name = "DiscordInfo"
+DiscordInfo.Size = UDim2.new(1, -20, 0, 50)
+DiscordInfo.Position = UDim2.new(0, 10, 0, 50)
+DiscordInfo.BackgroundTransparency = 1
+DiscordInfo.Text = "Join our community for updates,\nsupport, and exclusive scripts!"
+DiscordInfo.TextColor3 = Color3.fromRGB(180, 180, 200)
+DiscordInfo.TextSize = 12
+DiscordInfo.Font = Enum.Font.Gotham
+DiscordInfo.TextWrapped = true
+DiscordInfo.Parent = DiscordSection
+
+local DiscordLinkFrame = Instance.new("Frame")
+DiscordLinkFrame.Size = UDim2.new(1, -20, 0, 45)
+DiscordLinkFrame.Position = UDim2.new(0, 10, 0, 120)
+DiscordLinkFrame.BackgroundColor3 = Color3.fromRGB(30, 25, 20)
+DiscordLinkFrame.BorderSizePixel = 0
+DiscordLinkFrame.Parent = DiscordSection
+
+local DiscordLinkCorner = Instance.new("UICorner")
+DiscordLinkCorner.CornerRadius = UDim.new(0, 8)
+DiscordLinkCorner.Parent = DiscordLinkFrame
+
+local DiscordLinkStroke = Instance.new("UIStroke")
+DiscordLinkStroke.Color = Color3.fromRGB(88, 101, 242)
+DiscordLinkStroke.Thickness = 1
+DiscordLinkStroke.Parent = DiscordLinkFrame
+
+local DiscordLinkText = Instance.new("TextLabel")
+DiscordLinkText.Size = UDim2.new(1, -10, 1, 0)
+DiscordLinkText.Position = UDim2.new(0, 5, 0, 0)
+DiscordLinkText.BackgroundTransparency = 1
+DiscordLinkText.Text = "https://discord.gg/C7YPQtGUC"
+DiscordLinkText.TextColor3 = Color3.fromRGB(150, 200, 255)
+DiscordLinkText.TextSize = 13
+DiscordLinkText.Font = Enum.Font.GothamBold
+DiscordLinkText.Parent = DiscordLinkFrame
+
+local CopyButton = Instance.new("TextButton")
+CopyButton.Name = "CopyButton"
+CopyButton.Size = UDim2.new(1, -20, 0, 45)
+CopyButton.Position = UDim2.new(0, 10, 0, 180)
+CopyButton.BackgroundColor3 = Color3.fromRGB(88, 101, 242)
+CopyButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+CopyButton.Text = "📋 COPY DISCORD LINK"
+CopyButton.TextSize = 13
+CopyButton.Font = Enum.Font.GothamBold
+CopyButton.BorderSizePixel = 0
+CopyButton.Parent = DiscordSection
+
+local CopyButtonCorner = Instance.new("UICorner")
+CopyButtonCorner.CornerRadius = UDim.new(0, 8)
+CopyButtonCorner.Parent = CopyButton
+
+local CopyStatus = Instance.new("TextLabel")
+CopyStatus.Name = "CopyStatus"
+CopyStatus.Size = UDim2.new(1, 0, 0, 30)
+CopyStatus.Position = UDim2.new(0, 0, 0, 240)
+CopyStatus.BackgroundTransparency = 1
+CopyStatus.Text = ""
+CopyStatus.TextColor3 = Color3.fromRGB(100, 255, 100)
+CopyStatus.TextSize = 12
+CopyStatus.Font = Enum.Font.GothamBold
+CopyStatus.Parent = DiscordSection
+
+-- توقيع
+local MadeByLabel = Instance.new("TextLabel")
+MadeByLabel.Size = UDim2.new(1, -10, 0, 15)
+MadeByLabel.Position = UDim2.new(0, 5, 1, -20)
+MadeByLabel.BackgroundTransparency = 1
+MadeByLabel.Text = "Made by Alien 👽"
+MadeByLabel.TextColor3 = Color3.fromRGB(150, 120, 80)
+MadeByLabel.TextSize = 12
+MadeByLabel.Font = Enum.Font.Gotham
+MadeByLabel.TextXAlignment = Enum.TextXAlignment.Left
+MadeByLabel.Parent = MainFrame
+
+-- ========== إظهار/إخفاء الواجهة ==========
+local isUIVisible = false
+local function toggleUI()
+    isUIVisible = not isUIVisible
+    if isUIVisible then
+        MainFrame.Visible = true
+        local tween = TweenService:Create(MainFrame, TweenInfo.new(0.3, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
+            Position = UDim2.new(0, 120, 0, 40)
+        })
+        tween:Play()
+    else
+        local tween = TweenService:Create(MainFrame, TweenInfo.new(0.3, Enum.EasingStyle.Back, Enum.EasingDirection.In), {
+            Position = UDim2.new(0, -340, 0, 40)
+        })
+        tween:Play()
+        wait(0.3)
+        MainFrame.Visible = false
+    end
+end
+
+-- ========== الوظائف الأساسية ==========
+
+-- متغيرات الأوتو سباون
+local isGalaxyAutoSpawn = false
+local isRainbowAutoSpawn = false
+local isVoidAutoSpawn = false
+local galaxyConnection = nil
+local rainbowConnection = nil
+local voidConnection = nil
+
+-- دالة تبديل التبويبات
+local function switchToTab(tabName)
+    if tabName == "LuckyBlocks" then
+        LuckyBlocksSection.Visible = true
+        DiscordSection.Visible = false
+        LuckyBlocksTab.BackgroundColor3 = Color3.fromRGB(60, 40, 20)
+        DiscordTab.BackgroundColor3 = Color3.fromRGB(40, 30, 20)
+        LuckyBlocksTab.TextColor3 = Color3.fromRGB(255, 200, 100)
+        DiscordTab.TextColor3 = Color3.fromRGB(200, 150, 100)
+    else
+        LuckyBlocksSection.Visible = false
+        DiscordSection.Visible = true
+        LuckyBlocksTab.BackgroundColor3 = Color3.fromRGB(40, 30, 20)
+        DiscordTab.BackgroundColor3 = Color3.fromRGB(60, 40, 20)
+        LuckyBlocksTab.TextColor3 = Color3.fromRGB(200, 150, 100)
+        DiscordTab.TextColor3 = Color3.fromRGB(255, 200, 100)
+    end
+end
+
+-- دالة Spawn Lucky Blocks (أوتو)
+local function toggleAutoSpawn(blockType, toggle)
+    if blockType == "GALAXY" then
+        if isGalaxyAutoSpawn then
+            isGalaxyAutoSpawn = false
+            GalaxyBlockToggle.Text = "OFF"
+            GalaxyBlockToggle.BackgroundColor3 = Color3.fromRGB(255, 60, 60)
+            
+            if galaxyConnection then
+                galaxyConnection:Disconnect()
+                galaxyConnection = nil
+            end
+        else
+            isGalaxyAutoSpawn = true
+            GalaxyBlockToggle.Text = "ON"
+            GalaxyBlockToggle.BackgroundColor3 = Color3.fromRGB(0, 200, 80)
+            
+            galaxyConnection = RunService.Heartbeat:Connect(function()
+                pcall(function()
+                    SpawnGalaxyBlock:FireServer()
+                end)
+            end)
+        end
+    elseif blockType == "RAINBOW" then
+        if isRainbowAutoSpawn then
+            isRainbowAutoSpawn = false
+            RainbowBlockToggle.Text = "OFF"
+            RainbowBlockToggle.BackgroundColor3 = Color3.fromRGB(255, 60, 60)
+            
+            if rainbowConnection then
+                rainbowConnection:Disconnect()
+                rainbowConnection = nil
+            end
+        else
+            isRainbowAutoSpawn = true
+            RainbowBlockToggle.Text = "ON"
+            RainbowBlockToggle.BackgroundColor3 = Color3.fromRGB(0, 200, 80)
+            
+            rainbowConnection = RunService.Heartbeat:Connect(function()
+                pcall(function()
+                    SpawnRainbowBlock:FireServer()
+                end)
+            end)
+        end
+    elseif blockType == "VOID" then
+        if isVoidAutoSpawn then
+            isVoidAutoSpawn = false
+            VoidBlockToggle.Text = "OFF"
+            VoidBlockToggle.BackgroundColor3 = Color3.fromRGB(255, 60, 60)
+            
+            if voidConnection then
+                voidConnection:Disconnect()
+                voidConnection = nil
+            end
+        else
+            isVoidAutoSpawn = true
+            VoidBlockToggle.Text = "ON"
+            VoidBlockToggle.BackgroundColor3 = Color3.fromRGB(0, 200, 80)
+            
+            voidConnection = RunService.Heartbeat:Connect(function()
+                pcall(function()
+                    SpawnVoidBlock:FireServer()
+                end)
+            end)
+        end
+    end
+end
+
+-- دالة السرعة
+local function toggleSpeed()
+    if isSpeedEnabled then
+        isSpeedEnabled = false
+        SpeedToggle.Text = "OFF"
+        SpeedToggle.BackgroundColor3 = Color3.fromRGB(255, 60, 60)
+        
+        if speedConnection then
+            speedConnection:Disconnect()
+            speedConnection = nil
+        end
+        
+        local character = LocalPlayer.Character
+        if character then
+            local humanoid = character:FindFirstChildOfClass("Humanoid")
+            if humanoid then
+                humanoid.WalkSpeed = originalWalkSpeed
+            end
+        end
+    else
+        isSpeedEnabled = true
+        SpeedToggle.Text = "ON"
+        SpeedToggle.BackgroundColor3 = Color3.fromRGB(0, 200, 80)
+        
+        local character = LocalPlayer.Character
+        if character then
+            local humanoid = character:FindFirstChildOfClass("Humanoid")
+            if humanoid then
+                originalWalkSpeed = humanoid.WalkSpeed
+            end
+        end
+        
+        local speedValue = tonumber(SpeedTextBox.Text) or 100
+        
+        speedConnection = RunService.Heartbeat:Connect(function()
+            local character = LocalPlayer.Character
+            if character and character:FindFirstChildOfClass("Humanoid") then
+                character:FindFirstChildOfClass("Humanoid").WalkSpeed = speedValue
+            end
+        end)
+    end
+end
+
+-- دالة القفز اللا محدود
+local function toggleInfiniteJump()
+    if isInfiniteJumpEnabled then
+        isInfiniteJumpEnabled = false
+        JumpToggle.Text = "OFF"
+        JumpToggle.BackgroundColor3 = Color3.fromRGB(255, 60, 60)
+        
+        if jumpConnection then
+            jumpConnection:Disconnect()
+            jumpConnection = nil
+        end
+    else
+        isInfiniteJumpEnabled = true
+        JumpToggle.Text = "ON"
+        JumpToggle.BackgroundColor3 = Color3.fromRGB(0, 200, 80)
+        
+        jumpConnection = UserInputService.JumpRequest:Connect(function()
+            local character = LocalPlayer.Character
+            if character then
+                local humanoid = character:FindFirstChildOfClass("Humanoid")
+                if humanoid then
+                    humanoid:ChangeState(Enum.HumanoidStateType.Jumping)
+                end
+            end
+        end)
+    end
+end
+
+-- دالة God Mode المحسنة
+local function toggleGodMode()
+    if isGodModeEnabled then
+        isGodModeEnabled = false
+        GodModeToggle.Text = "OFF"
+        GodModeToggle.BackgroundColor3 = Color3.fromRGB(255, 60, 60)
+        GodModeStatus.Text = "💚 Health will be set to maximum"
+        
+        if godModeConnection then
+            godModeConnection:Disconnect()
+            godModeConnection = nil
+        end
+        
+        if healthConnection then
+            healthConnection:Disconnect()
+            healthConnection = nil
+        end
+        
+        local character = LocalPlayer.Character
+        if character then
+            local humanoid = character:FindFirstChildOfClass("Humanoid")
+            if humanoid then
+                humanoid.MaxHealth = 100
+                humanoid.Health = 100
+            end
+        end
+    else
+        isGodModeEnabled = true
+        GodModeToggle.Text = "ON"
+        GodModeToggle.BackgroundColor3 = Color3.fromRGB(0, 200, 80)
+        GodModeStatus.Text = "💚 God Mode ACTIVE - You cannot die!"
+        
+        local function applyGodMode()
+            local character = LocalPlayer.Character
+            if character then
+                local humanoid = character:FindFirstChildOfClass("Humanoid")
+                if humanoid then
+                    humanoid.MaxHealth = math.huge
+                    humanoid.Health = math.huge
+                    
+                    -- منع الموت بطرق متعددة
+                    humanoid:SetStateEnabled(Enum.HumanoidStateType.Dead, false)
+                    humanoid:SetStateEnabled(Enum.HumanoidStateType.Ragdoll, false)
+                end
+            end
+        end
+        
+        applyGodMode()
+        
+        -- مراقبة مستمرة للصحة
+        godModeConnection = RunService.Heartbeat:Connect(function()
+            if isGodModeEnabled then
+                local character = LocalPlayer.Character
+                if character then
+                    local humanoid = character:FindFirstChildOfClass("Humanoid")
+                    if humanoid then
+                        if humanoid.Health < humanoid.MaxHealth or humanoid.Health == 0 then
+                            humanoid.Health = humanoid.MaxHealth
+                        end
+                        
+                        if humanoid.MaxHealth ~= math.huge then
+                            humanoid.MaxHealth = math.huge
+                            humanoid.Health = math.huge
+                        end
+                    end
+                end
+            end
+        end)
+        
+        -- مراقبة تغيير الصحة
+        healthConnection = RunService.Stepped:Connect(function()
+            if isGodModeEnabled then
+                local character = LocalPlayer.Character
+                if character then
+                    local humanoid = character:FindFirstChildOfClass("Humanoid")
+                    if humanoid and humanoid.Health < humanoid.MaxHealth then
+                        humanoid.Health = humanoid.MaxHealth
+                    end
+                end
+            end
+        end)
+    end
+end
+
+-- دالة Infinite Backpack
+local function toggleInfiniteBackpack()
+    if isInfiniteBackpack then
+        isInfiniteBackpack = false
+        BackpackToggle.Text = "OFF"
+        BackpackToggle.BackgroundColor3 = Color3.fromRGB(255, 60, 60)
+        
+        if backpackConnection then
+            backpackConnection:Disconnect()
+            backpackConnection = nil
+        end
+    else
+        isInfiniteBackpack = true
+        BackpackToggle.Text = "ON"
+        BackpackToggle.BackgroundColor3 = Color3.fromRGB(0, 200, 80)
+        
+        local function setInfiniteBackpack()
+            local backpack = LocalPlayer:FindFirstChild("Backpack")
+            if backpack then
+                -- محاولة تعديل MaxItems إذا كان موجود
+                pcall(function()
+                    if backpack:FindFirstChild("MaxItems") then
+                        backpack.MaxItems.Value = math.huge
+                    end
+                end)
+                
+                -- محاولة تعطيل حد الأدوات
+                for _, tool in pairs(backpack:GetChildren()) do
+                    if tool:IsA("Tool") then
+                        pcall(function()
+                            tool.CanBeDropped = false
+                        end)
+                    end
+                end
+            end
+            
+            -- محاولة تعديل StarterGear أيضاً
+            local starterGear = LocalPlayer:FindFirstChild("StarterGear")
+            if starterGear then
+                pcall(function()
+                    if starterGear:FindFirstChild("MaxItems") then
+                        starterGear.MaxItems.Value = math.huge
+                    end
+                end)
+            end
+        end
+        
+        setInfiniteBackpack()
+        
+        backpackConnection = RunService.Heartbeat:Connect(function()
+            if isInfiniteBackpack then
+                setInfiniteBackpack()
+            end
+        end)
+    end
+end
+
+-- ========== الأحداث ==========
+
+-- أحداث الأيقونة
+GameIcon.MouseButton1Click:Connect(toggleUI)
+
+-- أحداث زر الإغلاق
+CloseButton.MouseButton1Click:Connect(toggleUI)
+
+-- أحداث التبويبات
+LuckyBlocksTab.MouseButton1Click:Connect(function()
+    switchToTab("LuckyBlocks")
+end)
+
+DiscordTab.MouseButton1Click:Connect(function()
+    switchToTab("Discord")
+end)
+
+-- أحداث Lucky Blocks
+GalaxyBlockToggle.MouseButton1Click:Connect(function()
+    toggleAutoSpawn("GALAXY")
+end)
+
+RainbowBlockToggle.MouseButton1Click:Connect(function()
+    toggleAutoSpawn("RAINBOW")
+end)
+
+VoidBlockToggle.MouseButton1Click:Connect(function()
+    toggleAutoSpawn("VOID")
+end)
+
+-- أحداث الخيارات
+SpeedToggle.MouseButton1Click:Connect(toggleSpeed)
+JumpToggle.MouseButton1Click:Connect(toggleInfiniteJump)
+GodModeToggle.MouseButton1Click:Connect(toggleGodMode)
+BackpackToggle.MouseButton1Click:Connect(toggleInfiniteBackpack)
+
+-- حدث نسخ رابط Discord
+CopyButton.MouseButton1Click:Connect(function()
+    setclipboard("https://discord.gg/C7YPQtGUC")
+    CopyStatus.Text = "✅ Discord link copied to clipboard!"
+    CopyButton.Text = "✅ COPIED!"
+    CopyButton.BackgroundColor3 = Color3.fromRGB(0, 200, 100)
+    
+    wait(2)
+    CopyStatus.Text = ""
+    CopyButton.Text = "📋 COPY DISCORD LINK"
+    CopyButton.BackgroundColor3 = Color3.fromRGB(88, 101, 242)
+end)
+
+-- إعادة تطبيق God Mode عند الـ Respawn
+LocalPlayer.CharacterAdded:Connect(function(character)
+    wait(1)
+    
+    if isGodModeEnabled then
+        local humanoid = character:WaitForChild("Humanoid")
+        if humanoid then
+            humanoid.MaxHealth = math.huge
+            humanoid.Health = math.huge
+            humanoid:SetStateEnabled(Enum.HumanoidStateType.Dead, false)
+            humanoid:SetStateEnabled(Enum.HumanoidStateType.Ragdoll, false)
+        end
+    end
+    
+    if isSpeedEnabled then
+        local humanoid = character:WaitForChild("Humanoid")
+        if humanoid then
+            local speedValue = tonumber(SpeedTextBox.Text) or 100
+            humanoid.WalkSpeed = speedValue
+        end
+    end
+end)
+print("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
+print("🎲 LUCKY BLOCKS SCRIPT LOADED")
+print("👽 Made by Alien")
+print("💬 Discord: discord.gg/C7YPQtGUC")
+print("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
